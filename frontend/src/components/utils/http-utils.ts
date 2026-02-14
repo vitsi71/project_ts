@@ -1,5 +1,5 @@
-import config from "../../../config/config.js";
-import {AuthUtils} from "./auth-utils.js";
+import config from "../../../config/config";
+import {AuthUtils} from "./auth-utils";
 
 export class HttpUtils {
 
