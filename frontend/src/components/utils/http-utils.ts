@@ -1,18 +1,19 @@
 import config from "../../../config/config";
 import {AuthUtils} from "./auth-utils";
+import {MethodType, RequestParamsType, ResultType} from "../../types/request-params.type";
 
 export class HttpUtils {
 
-    // шаблон запроса на backend
-    static async request(url, method = 'GET', useAuth = true, body = null) {
+       // шаблон запроса на backend
+   public static async request(url:string, method:MethodType = MethodType.get, useAuth:boolean = true, body:any|null = null):Promise<any> {
 
-        const result = {
+        const result:ResultType = {
             error: false,
             response: null
         }
 
 
-        const params = {
+        const params:RequestParamsType = {
             method: method,
             headers: {
                 'Content-type': 'application/json',
@@ -20,7 +21,7 @@ export class HttpUtils {
             },
         };
         // если требуется авторизация - добавляем в headers accessToken
-        let token = null;
+        let token:string|null = null;
         if (useAuth) {
             token = AuthUtils.getAuthInfo(AuthUtils.accessTokenKey);
             if (token) {
@@ -32,7 +33,7 @@ export class HttpUtils {
             params.body = JSON.stringify(body); // JSON.stringify - чтобы не было ошибки в CORS запросе
         }
         // ответ с обработчиком ошибок
-        let response = null;
+        let response:Response|null = null;
         try {
             response = await fetch(config.api + url, params);
             result.response = await response.json();
@@ -49,7 +50,7 @@ export class HttpUtils {
                     return result.redirect = '/login';
                 } else {
                     // 2 - токен просрочен
-                    const updateTokenResult = await AuthUtils.updateRefreshToken();
+                    const updateTokenResult:boolean = await AuthUtils.updateRefreshToken();
 
                     if (updateTokenResult) {
                         //запрос повторно

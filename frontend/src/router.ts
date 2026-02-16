@@ -12,8 +12,14 @@ import {Item_edit} from "./components/debit-credit/item_edit";
 import {Main} from "./components/main/main";
 import {Logout} from "./components/auth/logout";
 import {Layout} from "./components/main/layout";
+import {RouteType} from "./types/route.type";
 
 export class Router {
+
+    readonly titlePageElement: HTMLElement | null;
+    readonly contentPageElement: HTMLElement | null;
+    private routes: RouteType[];
+
     constructor() {
 
         this.titlePageElement = document.getElementById('title');
@@ -29,7 +35,7 @@ export class Router {
                 useLayout: '/templates/layout.html',
                 load: () => {
                     new Main(this.openNewRoute.bind(this));
-                                  },
+                },
             },
             {
                 route: '/login',
@@ -54,9 +60,8 @@ export class Router {
                 filePathTemplate: '/templates/pages/debit/debit.html',
                 useLayout: '/templates/layout.html',
                 load: () => {
-                    // new Layout(this.openNewRoute);
                     new Debit(this.openNewRoute.bind(this));
-                                  },
+                },
             },
             {
                 route: '/debit_add',
@@ -64,9 +69,8 @@ export class Router {
                 filePathTemplate: '/templates/pages/debit/debit_add.html',
                 useLayout: '/templates/layout.html',
                 load: () => {
-                    // new Layout(this.openNewRoute);
                     new Debit_add(this.openNewRoute.bind(this));
-                                  },
+                },
             },
             {
                 route: '/debit_edit',
@@ -74,9 +78,8 @@ export class Router {
                 filePathTemplate: '/templates/pages/debit/debit_edit.html',
                 useLayout: '/templates/layout.html',
                 load: () => {
-                    // new Layout(this.openNewRoute);
                     new Debit_edit(this.openNewRoute.bind(this));
-                                 },
+                },
             },
             {
                 route: '/credit',
@@ -84,9 +87,8 @@ export class Router {
                 filePathTemplate: '/templates/pages/credit/credit.html',
                 useLayout: '/templates/layout.html',
                 load: () => {
-                    // new Layout(this.openNewRoute);
                     new Credit(this.openNewRoute.bind(this));
-                                   },
+                },
             },
             {
                 route: '/credit_add',
@@ -94,9 +96,8 @@ export class Router {
                 filePathTemplate: '/templates/pages/credit/credit_add.html',
                 useLayout: '/templates/layout.html',
                 load: () => {
-                    // new Layout(this.openNewRoute);
                     new Credit_add(this.openNewRoute.bind(this));
-                                 },
+                },
             },
             {
                 route: '/credit_edit',
@@ -104,9 +105,8 @@ export class Router {
                 filePathTemplate: '/templates/pages/credit/credit_edit.html',
                 useLayout: '/templates/layout.html',
                 load: () => {
-                    // new Layout(this.openNewRoute);
                     new Credit_edit(this.openNewRoute.bind(this));
-                                },
+                },
             },
             {
                 route: '/debit_credit',
@@ -115,7 +115,7 @@ export class Router {
                 useLayout: '/templates/layout.html',
                 load: () => {
                     new Debit_credit(this.openNewRoute.bind(this));
-                              },
+                },
             },
             {
                 route: '/item_create',
@@ -124,7 +124,7 @@ export class Router {
                 useLayout: '/templates/layout.html',
                 load: () => {
                     new Item_create(this.openNewRoute.bind(this));
-                                 },
+                },
             },
             {
                 route: '/item_edit',
@@ -133,29 +133,28 @@ export class Router {
                 useLayout: '/templates/layout.html',
                 load: () => {
                     new Item_edit(this.openNewRoute.bind(this));
-                               },
+                },
             },
             {
                 route: '/logout',
                 load: () => {
                     new Logout(this.openNewRoute.bind(this));
                 },
-
             },
         ]
-
     }
 
     // инициализация при запуске приложения или переходе по страницам
-    initEvents() {
+    private initEvents():void {
         window.addEventListener('DOMContentLoaded', this.activateRoute.bind(this));
         window.addEventListener('popstate', this.activateRoute.bind(this));
         document.addEventListener('click', this.clickHandler.bind(this));
     }
+
 // при клике на ссылки меняет только наполнение страницы без перезагрузки
-    async clickHandler(e) {
+   private async clickHandler(e:any):Promise<void> {
         // console.log(e.target); // показывает элемент на каторый было нажатие
-        let element = null;
+        let element:HTMLLinkElement|null = null;
         //  e.target.nodeName возвращает имя тега на которыйбыл click ( в данном случае <a>)
         if (e.target.nodeName === 'A') {
             element = e.target;
@@ -165,8 +164,8 @@ export class Router {
         if (element) {
             e.preventDefault(); // отменяет действие по умолчанию(в данном случае не обрабатывается click
 
-            const currentRoute = window.location.pathname;//возвращает путь, следующий за именем домена в текущем URL-адресе
-            const url = element.href.replace(window.location.origin, '');//заменяем в ссылке начало на ""
+            const currentRoute:string = window.location.pathname;//возвращает путь, следующий за именем домена в текущем URL-адресе
+            const url:string = element.href.replace(window.location.origin, '');//заменяем в ссылке начало на ""
             if (!url || (currentRoute === url.replace('#', '')) || url.startsWith('javascript:void(0)')) {  //startsWith - проверяет, начинается ли строка с указанной подстроки
                 return;
             }
@@ -175,34 +174,34 @@ export class Router {
     }
 
     // открвтие страницы по ссылке
-   async openNewRoute(url) {
-        const currentRoute = window.location.pathname;//возвращает путь, следующий за именем домена в текущем URL-адресе
+    private async openNewRoute(url:string):Promise<void> {
         history.pushState({}, '', url);// позволяет изменить URL без перезагрузки и добавить новую запись в историю браузера
-        await this.activateRoute(null, currentRoute);
+        await this.activateRoute();
     }
 
-    async activateRoute(e, oldRoute = null) {
+   private async activateRoute():Promise<void> {
         // определяем открытую страницу
-        const urlRoute = window.location.pathname;//возвращает путь, следующий за именем домена в текущем URL-адресе
-        const newRoute = this.routes.find(item => item.route === urlRoute);//ищем соответствующий route
+        const urlRoute:string = window.location.pathname;//возвращает путь, следующий за именем домена в текущем URL-адресе
+        const newRoute:RouteType|undefined = this.routes.find((item:RouteType):boolean => item.route === urlRoute);//ищем соответствующий route
 
         if (newRoute) {
-             if (newRoute.title) {
+            if (newRoute.title && this.titlePageElement) {
                 this.titlePageElement.innerText = newRoute.title + ' | Фронтенд проект на JS';
             }
             // Собираем index.html страницу
             if (newRoute.filePathTemplate) {
 
-                let contentBlock = this.contentPageElement; // определяем место вставки HTML кода в шаблоне index.html
-                if (newRoute.useLayout) {
+                let contentBlock:HTMLElement|null = this.contentPageElement; // определяем место вставки HTML кода в шаблоне index.html
+                if (newRoute.useLayout && this.contentPageElement) {
                     // ищем и вставляем текст HTML страницы useLayout в index.html
-                    this.contentPageElement.innerHTML = await fetch(newRoute.useLayout).then(response => response.text());
+                    this.contentPageElement.innerHTML = await fetch(newRoute.useLayout).then((response:Response):Promise<string> => response.text());
                     // на полученной странице ищем место для следующей вставки кода
                     contentBlock = document.getElementById('content-layout');
                     new Layout(this.openNewRoute);
                 }
                 // ищем и вставляем основной текст HTML открываемой страницы из filePathTemplate в index.html
-                contentBlock.innerHTML = await fetch(newRoute.filePathTemplate).then(response => response.text());
+                if(contentBlock)
+                contentBlock.innerHTML = await fetch(newRoute.filePathTemplate).then((response:Response):Promise<string>  => response.text());
                 //
             }
             //
@@ -213,7 +212,6 @@ export class Router {
 
         } else {
             // если route не найден
-            window.location = '/';
             history.pushState({}, '', '/');// позволяет изменить URL без перезагрузки и добавить новую запись в историю браузера
             await this.activateRoute();
         }

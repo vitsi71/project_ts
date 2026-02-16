@@ -1,24 +1,26 @@
-
 import {AuthUtils} from "../utils/auth-utils";
 import {HttpUtils} from "../utils/http-utils";
+import {OpenNewRouteType} from "../../types/route.type";
+import {MethodType} from "../../types/request-params.type";
 
 
 export class Logout {
-
-    constructor(openNewRoute) {
+    readonly openNewRoute: OpenNewRouteType;
+    constructor(openNewRoute:OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
 
         if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey) || !AuthUtils.getAuthInfo(AuthUtils.refreshTokenKey)) {// logout только если нет токина
-            return this.openNewRoute('/login');
+             this.openNewRoute('/login');
+             return;
         }
 
         this.logout().then();
     }
 
 
-    async logout() {
+    private async logout():Promise<void> {
 
-               await HttpUtils.request('/logout', 'POST',false, {
+               await HttpUtils.request('/logout', MethodType.post,false, {
             refreshToken: AuthUtils.getAuthInfo(AuthUtils.refreshTokenKey)
         });
 
