@@ -1,10 +1,12 @@
 import {AuthUtils} from "../utils/auth-utils";
 import {HttpUtils} from "../utils/http-utils";
+import {OpenNewRouteType} from "../../types/route.type";
 
 export class Debit_credit {
-    constructor(openNewRoute) {
-        this.openNewRoute = openNewRoute;
+    readonly openNewRoute: OpenNewRouteType;
 
+    constructor(openNewRoute: OpenNewRouteType) {
+        this.openNewRoute = openNewRoute;
         // проверяем, была ли сделана авторизация. Если  нет accessToken или refreshToken - открываем страницу login
         if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey) || !AuthUtils.getAuthInfo(AuthUtils.refreshTokenKey)) {
             return this.openNewRoute('login');

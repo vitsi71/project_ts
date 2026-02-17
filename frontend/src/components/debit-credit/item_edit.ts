@@ -1,9 +1,12 @@
 import {AuthUtils} from "../utils/auth-utils";
 import {HttpUtils} from "../utils/http-utils";
 import {Debit_credit} from "./debit_credit";
+import {OpenNewRouteType} from "../../types/route.type";
 
 export class Item_edit {
-    constructor(openNewRoute) {
+    readonly openNewRoute: OpenNewRouteType;
+
+    constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
 
         // проверяем, была ли сделана авторизация. Если  нет accessToken или refreshToken - открываем страницу login

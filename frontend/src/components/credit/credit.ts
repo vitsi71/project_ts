@@ -1,55 +1,68 @@
 import {AuthUtils} from "../utils/auth-utils";
 import {HttpUtils} from "../utils/http-utils";
+import {OpenNewRouteType} from "../../types/route.type";
+import {DefaultResponseType} from "../../types/default-response.type";
+import {ResponseCategoryType} from "../../types/response-category.type";
+import {MethodType} from "../../types/request-params.type";
 
 export class Credit {
-    constructor(openNewRoute) {
+    readonly openNewRoute: OpenNewRouteType;
+    readonly popupDelete: HTMLElement | null = document.getElementById('popup_delete');
+    readonly creditLink: HTMLElement | null = document.getElementById('credit_link');
+    readonly btnCategory: HTMLElement | null = document.getElementById('btn-category');
+    readonly homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
+    readonly navCollapse: HTMLElement | null = document.getElementById('nav-collapse');
+
+    constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
 
         // проверяем, была ли сделана авторизация. Если  нет accessToken или refreshToken - открываем страницу login
         if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey) || !AuthUtils.getAuthInfo(AuthUtils.refreshTokenKey)) {
-            return this.openNewRoute('login');
+            this.openNewRoute('login');
+            return;
         }
 
-        this.popupDelete = document.getElementById('popup_delete');
-
-        document.getElementById('credit_link').classList.add('active');
-        document.getElementById('btn-category').classList.add('active');
-        document.getElementById('home-collapse').classList.add('show');
-        document.getElementById('nav-collapse').classList.add('active');
+        if (this.creditLink && this.btnCategory && this.homeCollapse && this.navCollapse) {
+            this.creditLink.classList.add('active');
+            this.btnCategory.classList.add('active');
+            this.homeCollapse.classList.add('show');
+            this.navCollapse.classList.add('active');
+        }
 
         this.getCreditCategory().then()
     }
 
     //запрос уже созданных категорий расходов
-    async getCreditCategory() {
-        const result = await HttpUtils.request('/categories/expense');
+    private async getCreditCategory(): Promise<void> {
 
-        const response = result.response;
-        if (result.error || !response) {
+           const result: Array<ResponseCategoryType> | DefaultResponseType = await HttpUtils.request('/categories/expense');
+
+        const response: Array<ResponseCategoryType> = result as  Array<ResponseCategoryType> ;
+        if ((result as DefaultResponseType).error || !response) {
             return alert(' Возникла ошибка при запросе категорий расходов Обратитесь в поддержку');
         }
-       this.showCreditCategory(response);
+        this.showCreditCategory(response);
     }
 
-    showCreditCategory(response) {
-        const creditCategories = document.getElementById('credit_categories');
-        const addCategory = document.getElementById('add_category');
+    private showCreditCategory(response:  Array<ResponseCategoryType> ): void {
+        const creditCategories: HTMLElement | null = document.getElementById('credit_categories');
+        const addCategory: HTMLElement | null = document.getElementById('add_category');
 
 
-        for (let i = 0; i < response.length; i++) {
+        for (let i: number = 0; i < response.length; i++) {
 
-            const category = document.createElement('div');
+            const category:HTMLElement = document.createElement('div');
             category.classList.add('content-category-block');
 
-            const title = document.createElement('span');
+            const title: HTMLElement = document.createElement('span');
             title.classList.add('font-m', 'w-100', 'lh-1');
             title.innerText = response[i].title;
             category.appendChild(title);
 
-            const buttonBlock = document.createElement('div');
+            const buttonBlock: HTMLElement = document.createElement('div');
             category.appendChild(buttonBlock);
 
-            const buttonEdit = document.createElement('a');
+            const buttonEdit: HTMLAnchorElement = document.createElement('a');
             buttonBlock.appendChild(buttonEdit);
             buttonEdit.href = '/credit_edit?id=' + response[i].id;
             buttonEdit.classList.add('btn', 'btn-primary', 'font-m', 'fs-14px', 'px-3');
@@ -61,21 +74,35 @@ export class Credit {
             buttonDelete.classList.add('btn', 'btn-danger', 'font-m', 'fs-14px', 'px-3', 'ms-2');
             buttonDelete.type = 'button';
             buttonDelete.innerText = 'Удалить';
-            buttonDelete.addEventListener('click', () => this.deleteCategory(response[i].id,response[i].title));
-
-            creditCategories.insertBefore(category, addCategory);
+            buttonDelete.addEventListener('click', () => this.deleteCategory(response[i].id, response[i].title));
+            if (creditCategories) {
+                creditCategories.insertBefore(category, addCategory);
+            }
         }
     }
 
-     deleteCategory(id,title) {
+    private deleteCategory(id: number, title: string):void {
+        if(this.popupDelete)
         this.popupDelete.classList.remove('d-none');
-        document.getElementById('text_category').innerText = title;
-        document.getElementById('button_popup_cancel').addEventListener('click',()=>this.popupDelete.classList.add('d-none'));
-        document.getElementById('button_popup_delete').addEventListener('click', async () => {
-            this.popupDelete.classList.add('d-none');
-            await HttpUtils.request('/categories/expense/'+id,'DELETE');
-            this.openNewRoute('credit');
-        });
+        const textCategory:HTMLElement|null=document.getElementById('text_category');
+        const buttonPopupCancel:HTMLElement|null=document.getElementById('button_popup_cancel');
+        const buttonPopupDelete:HTMLElement|null=document.getElementById('button_popup_delete');
+
+        if(textCategory && buttonPopupCancel && buttonPopupDelete){
+            textCategory.innerText = title;
+            buttonPopupCancel.addEventListener('click', ():void => {if(this.popupDelete) {this.popupDelete.classList.add('d-none')}});
+            buttonPopupDelete.addEventListener('click', async () => {
+                if(this.popupDelete) {
+                this.popupDelete.classList.add('d-none');
+                const response:DefaultResponseType=await HttpUtils.request('/categories/expense/' + id, MethodType.delete);
+                if (response.error){
+                    return alert(' Возникла ошибка при запросе удалении категорий расходов Обратитесь в поддержку');
+                }
+                this.openNewRoute('credit');
+            }
+            });
+        }
+
     }
 
 

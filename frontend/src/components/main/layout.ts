@@ -1,9 +1,12 @@
 import {HttpUtils} from "../utils/http-utils";
 import config from "../../../config/config";
+import {OpenNewRouteType} from "../../types/route.type";
 
 
 export class Layout {
-    constructor(openNewRoute) {
+    readonly openNewRoute: OpenNewRouteType;
+
+    constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
         this.nav_collapse = document.getElementById('nav-collapse');
         this.btn_category = document.getElementById('btn-category');
