@@ -8,7 +8,6 @@ import {MethodType} from "../../types/request-params.type";
 export class Credit_add {
     readonly openNewRoute: OpenNewRouteType;
 
-    // readonly popupDelete: HTMLElement | null = document.getElementById('popup_delete');
     readonly creditLink: HTMLElement | null = document.getElementById('credit_link');
     readonly btnCategory: HTMLElement | null = document.getElementById('btn-category');
     readonly homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
@@ -64,7 +63,7 @@ export class Credit_add {
             const inputText:string = this.input.value.charAt(0).toUpperCase() + this.input.value.trim().slice(1);
             const response:DefaultResponseType= await HttpUtils.request('/categories/expense', MethodType.post, true, {"title": inputText});
             if (response.error){
-                return alert(' Возникла ошибка при запросе yна добавление категорий расходов Обратитесь в поддержку');
+                return alert(' Возникла ошибка при запросе на добавление категорий расходов Обратитесь в поддержку');
             }
         }
         }

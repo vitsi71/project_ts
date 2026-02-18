@@ -1,42 +1,56 @@
 import {AuthUtils} from "../utils/auth-utils";
 import {HttpUtils} from "../utils/http-utils";
 import {OpenNewRouteType} from "../../types/route.type";
+import {ResponseCategoryType} from "../../types/response-category.type";
+import {DefaultResponseType} from "../../types/default-response.type";
+import {MethodType} from "../../types/request-params.type";
 
 export class Debit_add {
     readonly openNewRoute: OpenNewRouteType;
+    readonly debitLink: HTMLElement | null = document.getElementById('debit_link');
+    readonly btnCategory: HTMLElement | null = document.getElementById('btn-category');
+    readonly homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
+    readonly navCollapse: HTMLElement | null = document.getElementById('nav-collapse')
+    readonly input: HTMLInputElement | null  = document.getElementById('debit_add_name') as HTMLInputElement;
 
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
 
         // проверяем, была ли сделана авторизация. Если  нет accessToken или refreshToken - открываем страницу login
         if (!AuthUtils.getAuthInfo(AuthUtils.accessTokenKey) || !AuthUtils.getAuthInfo(AuthUtils.refreshTokenKey)) {
-            return this.openNewRoute('login');
+             this.openNewRoute('login');return;
+        }
+        if (this.debitLink && this.btnCategory && this.homeCollapse && this.navCollapse) {
+            this.debitLink.classList.add('active');
+            this.btnCategory.classList.add('active');
+            this.homeCollapse.classList.add('show');
+            this.navCollapse.classList.add('active');
         }
 
-        document.getElementById('debit_link').classList.add('active');
-        document.getElementById('btn-category').classList.add('active');
-        document.getElementById('home-collapse').classList.add('show');
-        document.getElementById('nav-collapse').classList.add('active');
-
-        this.input = document.getElementById('debit_add_name');
         this.addCategory().then();
     }
 
-    async addCategory() {
-        const result = await HttpUtils.request('/categories/income/');
-        const response = result.response;
-        if (result.error || !response) {
-            return alert(' Возникла ошибка при запросе категорий доходов Обратитесь в поддержку');
-        }
-        const categoryName = [];
-        for (let i = 0; i < response.length; i++) {
+   private async addCategory():Promise<void> {
+
+        const result: Array<ResponseCategoryType> | DefaultResponseType = await HttpUtils.request('/categories/income/');
+
+       const response: Array<ResponseCategoryType> = result as  Array<ResponseCategoryType> ;
+       if ((result as DefaultResponseType).error || !response) {
+           return alert(' Возникла ошибка при запросе категорий доходов Обратитесь в поддержку');
+       }
+       const categoryName:string[] = [];
+
+        for (let i:number = 0; i < response.length; i++) {
             categoryName.push(response[i].title.toLowerCase().trim());
         }
-        document.getElementById('save_btn').addEventListener('click', () => this.saveChange(categoryName));
+       const saveBtn:HTMLElement|null=document.getElementById('save_btn');
+       if(saveBtn)
+           saveBtn.addEventListener('click', () => this.saveChange(categoryName));
     }
 
-    async saveChange(categoryName) {
+    private async saveChange(categoryName:string[]):Promise<void> {
         // валидация поля ввода
+        if(this.input){
         if (!this.input.value) {
             return this.input.classList.add('is-invalid');
         }
@@ -49,7 +63,11 @@ export class Debit_add {
         } else {
             //делаем название категории с большой буквы
             const inputText = this.input.value.charAt(0).toUpperCase() + this.input.value.trim().slice(1);
-            await HttpUtils.request('/categories/income', 'POST', true, {"title": inputText});
+            const response:DefaultResponseType= await HttpUtils.request('/categories/income', MethodType.post, true, {"title": inputText});
+            if (response.error){
+                return alert(' Возникла ошибка при запросе на добавление категорий расходов Обратитесь в поддержку');
+            }
+        }
         }
         this.openNewRoute('debit');
     }

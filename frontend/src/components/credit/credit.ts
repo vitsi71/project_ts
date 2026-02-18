@@ -69,12 +69,12 @@ export class Credit {
             buttonEdit.type = 'button';
             buttonEdit.innerText = 'Редактировать';
 
-            const buttonDelete = document.createElement('button');
+            const buttonDelete:HTMLButtonElement = document.createElement('button');
             buttonBlock.appendChild(buttonDelete);
             buttonDelete.classList.add('btn', 'btn-danger', 'font-m', 'fs-14px', 'px-3', 'ms-2');
             buttonDelete.type = 'button';
             buttonDelete.innerText = 'Удалить';
-            buttonDelete.addEventListener('click', () => this.deleteCategory(response[i].id, response[i].title));
+            buttonDelete.addEventListener('click', ():void => this.deleteCategory(response[i].id, response[i].title));
             if (creditCategories) {
                 creditCategories.insertBefore(category, addCategory);
             }
