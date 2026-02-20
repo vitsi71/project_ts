@@ -8,12 +8,12 @@ import {DefaultResponseType} from "../../types/default-response.type";
 export class Layout {
     readonly openNewRoute: OpenNewRouteType;
 
-    readonly nav_collapse: HTMLElement | null = document.getElementById('nav-collapse');
-    readonly btn_category: HTMLElement | null = document.getElementById('btn-category');
-    readonly popupEdit: HTMLElement | null = document.getElementById('popup_edit');
-    readonly saveButton: HTMLElement | null = document.getElementById('layout_popup_save');
-    readonly cancelButton: HTMLElement | null = document.getElementById('layout_popup_cancel');
-    readonly user: HTMLElement | null = document.getElementById('user');
+    private nav_collapse: HTMLElement | null = document.getElementById('nav-collapse');
+    private btn_category: HTMLElement | null = document.getElementById('btn-category');
+    private popupEdit: HTMLElement | null = document.getElementById('popup_edit');
+    private saveButton: HTMLElement | null = document.getElementById('layout_popup_save');
+    private cancelButton: HTMLElement | null = document.getElementById('layout_popup_cancel');
+    private user: HTMLElement | null = document.getElementById('user');
     private balance: HTMLInputElement | null = document.getElementById('balance') as HTMLInputElement;
     private val: string = '';
 

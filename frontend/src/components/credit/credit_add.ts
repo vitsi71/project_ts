@@ -9,11 +9,11 @@ import {CategoriesType} from "../../types/response-operation.type";
 export class Credit_add {
     readonly openNewRoute: OpenNewRouteType;
 
-    readonly creditLink: HTMLElement | null = document.getElementById('credit_link');
-    readonly btnCategory: HTMLElement | null = document.getElementById('btn-category');
-    readonly homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
-    readonly navCollapse: HTMLElement | null = document.getElementById('nav-collapse')
-    readonly input: HTMLInputElement | null = document.getElementById('credit_add_name') as HTMLInputElement;
+    private creditLink: HTMLElement | null = document.getElementById('credit_link');
+    private btnCategory: HTMLElement | null = document.getElementById('btn-category');
+    private homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
+    private navCollapse: HTMLElement | null = document.getElementById('nav-collapse')
+    private input: HTMLInputElement | null = document.getElementById('credit_add_name') as HTMLInputElement;
 
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;

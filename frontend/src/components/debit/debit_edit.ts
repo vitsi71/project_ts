@@ -9,11 +9,11 @@ import {CategoriesType} from "../../types/response-operation.type";
 export class Debit_edit {
     readonly openNewRoute: OpenNewRouteType;
 
-    readonly debitLink: HTMLElement | null = document.getElementById('debit_link');
-    readonly btnCategory: HTMLElement | null = document.getElementById('btn-category');
-    readonly homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
-    readonly navCollapse: HTMLElement | null = document.getElementById('nav-collapse')
-    readonly input: HTMLInputElement | null = document.getElementById('debit_add_name') as HTMLInputElement;
+    private debitLink: HTMLElement | null = document.getElementById('debit_link');
+    private btnCategory: HTMLElement | null = document.getElementById('btn-category');
+    private homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
+    private navCollapse: HTMLElement | null = document.getElementById('nav-collapse')
+    private input: HTMLInputElement | null = document.getElementById('debit_edit_name') as HTMLInputElement;
 
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
@@ -46,7 +46,7 @@ export class Debit_edit {
         if ((response as DefaultResponseType).error || !response || (response && !(response as ResponseCategoryType).title)) {
             return alert(' Возникла ошибка при запросе категорий доходов Обратитесь в поддержку');
         }
-        if (this.input)
+        if(this.input)
             this.input.value = (response as ResponseCategoryType).title;
         const saveBtn: HTMLElement | null = document.getElementById('save_btn');
         if (saveBtn)

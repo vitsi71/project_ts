@@ -8,11 +8,11 @@ import {CategoriesType} from "../../types/response-operation.type";
 
 export class Credit {
     readonly openNewRoute: OpenNewRouteType;
-    readonly popupDelete: HTMLElement | null = document.getElementById('popup_delete');
-    readonly creditLink: HTMLElement | null = document.getElementById('credit_link');
-    readonly btnCategory: HTMLElement | null = document.getElementById('btn-category');
-    readonly homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
-    readonly navCollapse: HTMLElement | null = document.getElementById('nav-collapse');
+    private popupDelete: HTMLElement | null = document.getElementById('popup_delete');
+    private creditLink: HTMLElement | null = document.getElementById('credit_link');
+    private btnCategory: HTMLElement | null = document.getElementById('btn-category');
+    private homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
+    private navCollapse: HTMLElement | null = document.getElementById('nav-collapse');
 
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
@@ -100,6 +100,7 @@ export class Credit {
                 if (this.popupDelete) {
                     this.popupDelete.classList.add('d-none')
                 }
+                this.openNewRoute('credit');
             });
             buttonPopupDelete.addEventListener('click', async () => {
                 if (this.popupDelete) {

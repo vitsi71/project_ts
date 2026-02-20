@@ -7,11 +7,11 @@ import {OpenNewRouteType} from "../../types/route.type";
 
 export class Login {
 
-    readonly emailElement: HTMLInputElement | null = document.getElementById('email') as HTMLInputElement;
-    readonly passwordElement: HTMLInputElement | null = document.getElementById('password') as HTMLInputElement;
-    readonly rememberMeElement: HTMLInputElement | null = document.getElementById('remember-me') as HTMLInputElement;
-    readonly commonErrorElement: HTMLElement | null = document.getElementById('common-error');
-    readonly processButtonElement: HTMLElement | null = document.getElementById('process-button');
+    private emailElement: HTMLInputElement | null = document.getElementById('email') as HTMLInputElement;
+    private passwordElement: HTMLInputElement | null = document.getElementById('password') as HTMLInputElement;
+    private rememberMeElement: HTMLInputElement | null = document.getElementById('remember-me') as HTMLInputElement;
+    private commonErrorElement: HTMLElement | null = document.getElementById('common-error');
+    private processButtonElement: HTMLElement | null = document.getElementById('process-button');
 
     readonly openNewRoute: OpenNewRouteType;
 

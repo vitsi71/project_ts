@@ -7,13 +7,13 @@ import {DefaultResponseType} from "../../types/default-response.type";
 
 export class SignUp {
     readonly openNewRoute: OpenNewRouteType;
-    readonly nameElement: HTMLInputElement | null = document.getElementById('name') as HTMLInputElement;
-    readonly lastNameElement: HTMLInputElement | null = document.getElementById('last-name') as HTMLInputElement;
-    readonly emailElement: HTMLInputElement | null = document.getElementById('email') as HTMLInputElement;
-    readonly passwordElement: HTMLInputElement | null = document.getElementById('password') as HTMLInputElement;
-    readonly passwordRepeatElement: HTMLInputElement | null = document.getElementById('password-repeat') as HTMLInputElement;
-    readonly commonErrorElement: HTMLElement | null = document.getElementById('common-error');
-    readonly processButtonElement: HTMLElement | null = document.getElementById('process-button');
+    private nameElement: HTMLInputElement | null = document.getElementById('name') as HTMLInputElement;
+    private lastNameElement: HTMLInputElement | null = document.getElementById('last-name') as HTMLInputElement;
+    private emailElement: HTMLInputElement | null = document.getElementById('email') as HTMLInputElement;
+    private passwordElement: HTMLInputElement | null = document.getElementById('password') as HTMLInputElement;
+    private passwordRepeatElement: HTMLInputElement | null = document.getElementById('password-repeat') as HTMLInputElement;
+    private commonErrorElement: HTMLElement | null = document.getElementById('common-error');
+    private processButtonElement: HTMLElement | null = document.getElementById('process-button');
 
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;

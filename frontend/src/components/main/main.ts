@@ -11,20 +11,20 @@ import {DefaultResponseType} from "../../types/default-response.type";
 export class Main {
     readonly openNewRoute: OpenNewRouteType;
 
-    readonly debitChart: Chart<'pie', never[], never> | null = null;
-    readonly creditChart: Chart<'pie', never[], never> | null = null;
+    // private debitChart:any= this.initChart('debit-pie');
+    // private creditChart: any= this.initChart('credit-pie');
 
-    readonly main_link: HTMLElement | null = document.getElementById('main_link');
+    private main_link: HTMLElement | null = document.getElementById('main_link');
 
     private period: string | null = '';
     private dateFrom: HTMLDataElement | null = document.getElementById('interval_date1') as HTMLDataElement;
     private dateTo: HTMLDataElement | null = document.getElementById('interval_date2') as HTMLDataElement;
-    readonly today: HTMLInputElement | null = document.getElementById('today_btn') as HTMLInputElement;
-    readonly week: HTMLInputElement | null = document.getElementById('week_btn') as HTMLInputElement;
-    readonly month: HTMLInputElement | null = document.getElementById('month_btn') as HTMLInputElement;
-    readonly year: HTMLInputElement | null = document.getElementById('year_btn') as HTMLInputElement;
-    readonly all: HTMLInputElement | null = document.getElementById('all_btn') as HTMLInputElement;
-    readonly intervalButton: HTMLInputElement | null = document.getElementById('interval_btn') as HTMLInputElement;
+    private today: HTMLInputElement | null = document.getElementById('today_btn') as HTMLInputElement;
+    private week: HTMLInputElement | null = document.getElementById('week_btn') as HTMLInputElement;
+    private month: HTMLInputElement | null = document.getElementById('month_btn') as HTMLInputElement;
+    private year: HTMLInputElement | null = document.getElementById('year_btn') as HTMLInputElement;
+    private all: HTMLInputElement | null = document.getElementById('all_btn') as HTMLInputElement;
+    private intervalButton: HTMLInputElement | null = document.getElementById('interval_btn') as HTMLInputElement;
 
 
     constructor(openNewRoute: OpenNewRouteType) {
@@ -36,8 +36,8 @@ export class Main {
             return;
         }
         //построение диаграмм
-        this.debitChart = this.initChart('debit-pie');
-        this.creditChart = this.initChart('credit-pie');
+        // this.debitChart = this.initChart('debit-pie');
+        // this.creditChart = this.initChart('credit-pie');
 
         if (this.main_link) {
             this.main_link.classList.add('active');
@@ -48,37 +48,35 @@ export class Main {
 
         this.period = urlParams.get(PeriodDateType.period) ? urlParams.get((PeriodDateType.period)) : '';
 
-        if (this.dateFrom && this.dateTo && this.intervalButton) {
-            if (this.period === PeriodType.interval) {
-                this.period = urlParams.get(PeriodDateType.period) + '&' + PeriodDateType.dateFrom + '=' + urlParams.get(PeriodDateType.dateFrom)
-                    + '&' + PeriodDateType.dateTo + '=' + urlParams.get(PeriodDateType.dateTo);
+        if (this.period === PeriodType.interval) {
+            this.period = urlParams.get(PeriodDateType.period) + '&' + PeriodDateType.dateFrom + '=' + urlParams.get(PeriodDateType.dateFrom)
+                + '&' + PeriodDateType.dateTo + '=' + urlParams.get(PeriodDateType.dateTo);
 
-
-                this.dateFrom.value = urlParams.get(PeriodDateType.dateFrom) ? new Date(urlParams.get(PeriodDateType.dateFrom) as string).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
-                this.dateTo.value = urlParams.get(PeriodDateType.dateTo) ? new Date(urlParams.get(PeriodDateType.dateTo) as string).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
-
-            }
-            this.dateFrom.addEventListener('focusin', (): void => this.dateFrom!.classList.remove('no-icon'));
-
-            this.dateTo.addEventListener('focusin', (): void => this.dateTo!.classList.remove('no-icon'));
-
-            this.dateFrom.addEventListener('focusout', (): void => {
-                this.dateFrom!.classList.add('no-icon');
-                if (this.intervalButton && this.intervalButton.checked) {
-                    this.intervalButton.click()
-                }
-            });
-            this.dateTo.addEventListener('focusout', (): void => {
-                this.dateTo!.classList.add('no-icon');
-                if (this.intervalButton && this.intervalButton.checked) {
-                    this.intervalButton.click()
-                }
-            });
-            this.intervalButton.addEventListener('click', () => {
-                this.period = PeriodType.interval + '&' + PeriodDateType.dateFrom + '=' + this.dateFrom!.value + '&' + PeriodDateType.dateTo + '=' + this.dateTo!.value;
-                this.getOperations().then();
-            });
         }
+        (this.dateFrom as HTMLInputElement).value = urlParams.get(PeriodDateType.dateFrom) ? new Date(urlParams.get(PeriodDateType.dateFrom) as string).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+        (this.dateTo as HTMLInputElement).value = urlParams.get(PeriodDateType.dateTo) ? new Date(urlParams.get(PeriodDateType.dateTo) as string).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+
+
+        this.dateFrom!.addEventListener('focusin', (): void => this.dateFrom!.classList.remove('no-icon'));
+
+        this.dateTo!.addEventListener('focusin', (): void => this.dateTo!.classList.remove('no-icon'));
+
+        this.dateFrom!.addEventListener('focusout', (): void => {
+            this.dateFrom!.classList.add('no-icon');
+            if (this.intervalButton && this.intervalButton.checked) {
+                this.intervalButton.click()
+            }
+        });
+        this.dateTo!.addEventListener('focusout', (): void => {
+            this.dateTo!.classList.add('no-icon');
+            if (this.intervalButton && this.intervalButton.checked) {
+                this.intervalButton.click()
+            }
+        });
+        this.intervalButton!.addEventListener('click', () => {
+            this.period = PeriodType.interval + '&' + PeriodDateType.dateFrom + '=' + this.dateFrom!.value + '&' + PeriodDateType.dateTo + '=' + this.dateTo!.value;
+            this.getOperations().then();
+        });
 
 
         if (this.today) this.today.addEventListener('click', (): void => {
@@ -108,7 +106,7 @@ export class Main {
     }
 
 // построение диаграммы
-    private initChart(canvasId: string): Chart<'pie', never[], never> {
+    private initChart(canvasId: string) {
 
         return new Chart(
             document.getElementById(canvasId) as ChartItem,
@@ -183,6 +181,8 @@ export class Main {
 // Обновить диаграмму Доходы
         const debitInfo: HTMLElement | null = document.getElementById('debit_info');
         const debitCanvas: HTMLElement | null = document.getElementById('debit-pie');
+        const debitChart = this.initChart('debit-pie');
+        const creditChart = this.initChart('credit-pie');
 
         if (debitInfo && debitCanvas) {
             if (operationsDebit.length) {
@@ -194,7 +194,7 @@ export class Main {
             }
         }
 
-        this.changeData(operationsDebit, this.debitChart);
+        this.changeData(operationsDebit, debitChart);
 
 // Обновить диаграмму Расходы
         const creditInfo: HTMLElement | null = document.getElementById('credit_info');
@@ -210,7 +210,7 @@ export class Main {
             }
         }
 
-        this.changeData(operationsCredit, this.creditChart);
+        this.changeData(operationsCredit,creditChart);
     }
 
 // обновление диаграмм

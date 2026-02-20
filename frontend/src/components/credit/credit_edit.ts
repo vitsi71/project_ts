@@ -9,11 +9,11 @@ import {CategoriesType} from "../../types/response-operation.type";
 export class Credit_edit {
     readonly openNewRoute: OpenNewRouteType;
 
-    readonly creditLink: HTMLElement | null = document.getElementById('credit_link');
-    readonly btnCategory: HTMLElement | null = document.getElementById('btn-category');
-    readonly homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
-    readonly navCollapse: HTMLElement | null = document.getElementById('nav-collapse')
-    readonly input: HTMLInputElement | null = document.getElementById('credit_add_name') as HTMLInputElement;
+    private creditLink: HTMLElement | null = document.getElementById('credit_link');
+    private btnCategory: HTMLElement | null = document.getElementById('btn-category');
+    private homeCollapse: HTMLElement | null = document.getElementById('home-collapse');
+    private navCollapse: HTMLElement | null = document.getElementById('nav-collapse')
+    private input: HTMLInputElement | null = document.getElementById('credit_edit_name') as HTMLInputElement;
 
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
@@ -46,8 +46,7 @@ export class Credit_edit {
         if ((response as DefaultResponseType).error || !response || (response && !(response as ResponseCategoryType).title)) {
             return alert(' Возникла ошибка при запросе категорий расходов Обратитесь в поддержку');
         }
-        if (this.input)
-            this.input.value = (response as ResponseCategoryType).title;
+        (this.input as HTMLInputElement).value = (response as ResponseCategoryType).title;
         const saveBtn: HTMLElement | null = document.getElementById('save_btn');
         if (saveBtn)
         saveBtn.addEventListener('click', (): Promise<void> => this.saveChange(id, (response as ResponseCategoryType).title));

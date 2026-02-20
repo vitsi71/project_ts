@@ -10,17 +10,17 @@ import {ResponseCategoryType} from "../../types/response-category.type";
 export class Item_edit {
     readonly openNewRoute: OpenNewRouteType;
 
-    readonly debit_credit_link: HTMLElement | null = document.getElementById('debit_credit_link');
+    private debit_credit_link: HTMLElement | null = document.getElementById('debit_credit_link');
     private type: CategoriesType = CategoriesType.income;
-    readonly selectCategory: HTMLSelectElement | null = document.getElementById('select_category') as HTMLSelectElement;
-    readonly amountOperation: HTMLInputElement | null = document.getElementById('amount_operation') as HTMLInputElement;
-    readonly dateOperation: HTMLInputElement | null = document.getElementById('date_operation') as HTMLInputElement;
-    readonly commentOperation: HTMLTextAreaElement | null = document.getElementById('comment_operation') as HTMLTextAreaElement;
+    private selectCategory: HTMLSelectElement | null = document.getElementById('select_category') as HTMLSelectElement;
+    private amountOperation: HTMLInputElement | null = document.getElementById('amount_operation') as HTMLInputElement;
+    private dateOperation: HTMLInputElement | null = document.getElementById('date_operation') as HTMLInputElement;
+    private commentOperation: HTMLTextAreaElement | null = document.getElementById('comment_operation') as HTMLTextAreaElement;
     private val: string = '0';
-    readonly saveButton: HTMLAnchorElement | null = document.getElementById('save_btn') as HTMLAnchorElement;
-    readonly cancelEditBtn: HTMLAnchorElement | null = document.getElementById('cancel_edit_btn') as HTMLAnchorElement;
+    private saveButton: HTMLAnchorElement | null = document.getElementById('save_btn') as HTMLAnchorElement;
+    private cancelEditBtn: HTMLAnchorElement | null = document.getElementById('cancel_edit_btn') as HTMLAnchorElement;
     readonly period: string | null = '';
-    readonly id: string | null = '';
+    readonly id: string | null= '';
 
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
@@ -38,7 +38,7 @@ export class Item_edit {
 
 
         const urlParams = new URLSearchParams(window.location.search);// получение параметров из URL
-        if (this.id) this.id = urlParams.get('id');
+        this.id = urlParams.get('id');
         this.period = urlParams.get(PeriodDateType.period);
         if (this.period === PeriodType.interval) {
             this.period = urlParams.get(PeriodDateType.period) + '&' + PeriodDateType.dateFrom + '='

@@ -9,27 +9,27 @@ import {DefaultResponseType} from "../../types/default-response.type";
 export class Debit_credit {
     readonly openNewRoute: OpenNewRouteType;
 
-    readonly debit_credit_link: HTMLElement | null = document.getElementById('debit_credit_link');
+    private debit_credit_link: HTMLElement | null = document.getElementById('debit_credit_link');
 
-    readonly createExpense: HTMLAnchorElement | null = document.getElementById('create_expense') as HTMLAnchorElement;
-    readonly createIncome: HTMLAnchorElement | null = document.getElementById('create_income') as HTMLAnchorElement;
-    readonly today: HTMLInputElement | null = document.getElementById('today_btn') as HTMLInputElement;
-    readonly week: HTMLInputElement | null = document.getElementById('week_btn') as HTMLInputElement;
-    readonly month: HTMLInputElement | null = document.getElementById('month_btn') as HTMLInputElement;
-    readonly year: HTMLInputElement | null = document.getElementById('year_btn') as HTMLInputElement;
-    readonly all: HTMLInputElement | null = document.getElementById('all_btn') as HTMLInputElement;
-    readonly intervalButton: HTMLInputElement | null = document.getElementById('interval_btn') as HTMLInputElement;
+    private createExpense: HTMLAnchorElement | null = document.getElementById('create_expense') as HTMLAnchorElement;
+    private createIncome: HTMLAnchorElement | null = document.getElementById('create_income') as HTMLAnchorElement;
+    private today: HTMLInputElement | null = document.getElementById('today_btn') as HTMLInputElement;
+    private week: HTMLInputElement | null = document.getElementById('week_btn') as HTMLInputElement;
+    private month: HTMLInputElement | null = document.getElementById('month_btn') as HTMLInputElement;
+    private year: HTMLInputElement | null = document.getElementById('year_btn') as HTMLInputElement;
+    private all: HTMLInputElement | null = document.getElementById('all_btn') as HTMLInputElement;
+    private intervalButton: HTMLInputElement | null = document.getElementById('interval_btn') as HTMLInputElement;
     private period: string | null = "";
 
     private dateFrom: HTMLDataElement | null = document.getElementById('interval_date1') as HTMLDataElement;
     private dateTo: HTMLDataElement | null = document.getElementById('interval_date2') as HTMLDataElement;
 
-    readonly popup: HTMLElement | null = document.getElementById('popup_delete');
-    readonly amountOperation: HTMLElement | null = document.getElementById('amount_operation');
-    readonly dateOperation: HTMLElement | null = document.getElementById('date_operation');
-    readonly categoryOperation: HTMLElement | null = document.getElementById('category_operation');
-    readonly buttonCancel: HTMLElement | null = document.getElementById('button_popup_cancel');
-    readonly buttonDelete: HTMLElement | null = document.getElementById('button_popup_delete');
+    private popup: HTMLElement | null = document.getElementById('popup_delete');
+    private amountOperation: HTMLElement | null = document.getElementById('amount_operation');
+    private dateOperation: HTMLElement | null = document.getElementById('date_operation');
+    private categoryOperation: HTMLElement | null = document.getElementById('category_operation');
+    private buttonCancel: HTMLElement | null = document.getElementById('button_popup_cancel');
+    private buttonDelete: HTMLElement | null = document.getElementById('button_popup_delete');
 
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
@@ -46,37 +46,36 @@ export class Debit_credit {
         const urlParams = new URLSearchParams(window.location.search);// получение параметров из URL
 
         this.period = urlParams.get(PeriodDateType.period) ? urlParams.get((PeriodDateType.period)) : '';
-        if (this.dateFrom && this.dateTo && this.intervalButton) {
+
             if (this.period === PeriodType.interval) {
                 this.period = urlParams.get(PeriodDateType.period) + '&' + PeriodDateType.dateFrom + '=' + urlParams.get(PeriodDateType.dateFrom)
                     + '&' + PeriodDateType.dateTo + '=' + urlParams.get(PeriodDateType.dateTo);
 
-
-                this.dateFrom.value = urlParams.get(PeriodDateType.dateFrom) ? new Date(urlParams.get(PeriodDateType.dateFrom) as string).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
-                this.dateTo.value = urlParams.get(PeriodDateType.dateTo) ? new Date(urlParams.get(PeriodDateType.dateTo) as string).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
-
             }
-            this.dateFrom.addEventListener('focusin', (): void => this.dateFrom!.classList.remove('no-icon'));
+                (this.dateFrom as HTMLInputElement).value = urlParams.get(PeriodDateType.dateFrom) ? new Date(urlParams.get(PeriodDateType.dateFrom) as string).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+                (this.dateTo as HTMLInputElement).value = urlParams.get(PeriodDateType.dateTo) ? new Date(urlParams.get(PeriodDateType.dateTo) as string).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
 
-            this.dateTo.addEventListener('focusin', (): void => this.dateTo!.classList.remove('no-icon'));
 
-            this.dateFrom.addEventListener('focusout', (): void => {
+            this.dateFrom!.addEventListener('focusin', (): void => this.dateFrom!.classList.remove('no-icon'));
+
+            this.dateTo!.addEventListener('focusin', (): void => this.dateTo!.classList.remove('no-icon'));
+
+            this.dateFrom!.addEventListener('focusout', (): void => {
                 this.dateFrom!.classList.add('no-icon');
                 if (this.intervalButton && this.intervalButton.checked) {
                     this.intervalButton.click()
                 }
             });
-            this.dateTo.addEventListener('focusout', (): void => {
+            this.dateTo!.addEventListener('focusout', (): void => {
                 this.dateTo!.classList.add('no-icon');
                 if (this.intervalButton && this.intervalButton.checked) {
                     this.intervalButton.click()
                 }
             });
-            this.intervalButton.addEventListener('click', () => {
+            this.intervalButton!.addEventListener('click', () => {
                 this.period = PeriodType.interval + '&' + PeriodDateType.dateFrom + '=' + this.dateFrom!.value + '&' + PeriodDateType.dateTo + '=' + this.dateTo!.value;
                 this.getOperations().then();
             });
-        }
 
         if(this.today) this.today.addEventListener('click', (): void => {
             this.period = PeriodType.today;
@@ -150,7 +149,7 @@ export class Debit_credit {
 
             const iconDelete: HTMLElement = document.createElement('div');
             icon.appendChild(iconDelete);
-            iconDelete.addEventListener('click', () => this.deleteOperation(response[i].id, response[i].category, response[i].amount, new Date(response[i].date).toLocaleDateString('ru-RU')))
+            iconDelete.addEventListener('click', () => this.deleteOperation(response[i].id, response[i].category, response[i].amount, new Date(response[i].date).toLocaleDateString('ru-RU'),this.period))
             iconDelete.style.cursor = 'pointer';
             iconDelete.innerHTML = ' <svg width="13" height="15" viewBox="0 0 13 15" fill="none" xmlns="http://www.w3.org/2000/svg">' +
                 ' <path d="M4 5.5C4.27614 5.5 4.5 5.72386 4.5 6V12C4.5 12.2761 4.27614 12.5 4 12.5C3.72386 12.5 3.5 12.2761 3.5 12V6C3.5 5.72386 3.72386 5.5 4 5.5Z"' +
@@ -184,7 +183,7 @@ export class Debit_credit {
 
     }
 
-    private deleteOperation(id: number, category: string, amount: number, date: string):void {
+    private deleteOperation(id: number, category: string, amount: number, date: string,period:string| null):void {
 
         if (this.categoryOperation) this.categoryOperation.innerText = category;
         if (this.amountOperation) this.amountOperation.innerText = amount.toString();
@@ -192,7 +191,8 @@ export class Debit_credit {
         if (this.popup) this.popup.classList.remove('d-none');
         if (this.buttonCancel) this.buttonCancel.addEventListener('click',
             (): void => {
-                if (this.popup) this.popup.classList.add('d-none')
+                if (this.popup) this.popup.classList.add('d-none');
+                this.openNewRoute(window.location.pathname+'?'+PeriodDateType.period+'='+period);
             });
 
         if (this.buttonDelete) this.buttonDelete.addEventListener('click', async (): Promise<void> => {
@@ -202,7 +202,7 @@ export class Debit_credit {
             if (result.error || response.error || !response) {
                 return alert(' Возникла ошибка при удалении операции. Обратитесь в поддержку');
             }
-            this.openNewRoute(window.location.pathname);
+            this.openNewRoute(window.location.pathname+'?'+PeriodDateType.period+'='+period);
         });
     }
 
