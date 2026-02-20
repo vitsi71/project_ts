@@ -8,14 +8,18 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default {
-    entry: "./src/app.js",
-    mode: "development",
-    output: {
-        filename: "app.js",
-        path: path.resolve(__dirname, "dist"),
-    },
+    entry: "./src/app.ts",
+    mode: "production",
+    devtool: 'inline-source-map',
+
     module: {
         rules: [
+            {
+                test: /\.tsx?$/,
+                use: "ts-loader",
+                exclude: /node_modules/,
+            },
+
             {
                 // test: /\.scss$/i,
                 test: /\.s[ac]ss$/i,
@@ -58,4 +62,15 @@ export default {
             ],
         }),
     ],
+    resolve: {
+        extensions: [".tsx", ".ts", ".js"],
+    },
+    output: {
+        clean: true,
+    },
+    performance: {
+        hints: false,
+        maxEntrypointSize: 512000,
+        maxAssetSize: 512000,
+    },
 };
