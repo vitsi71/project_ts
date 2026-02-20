@@ -1,18 +1,18 @@
 import {AuthUtils} from "../utils/auth-utils";
 import {HttpUtils} from "../utils/http-utils";
-import Chart, {ChartItem} from "chart.js/auto";
 import {OpenNewRouteType} from "../../types/route.type";
 import {PeriodDateType, PeriodType} from "../../types/period.type";
 import {ResultRedirect, ResultType} from "../../types/request-params.type";
 import {CategoriesType, ResponseOperationType} from "../../types/response-operation.type";
 import {DefaultResponseType} from "../../types/default-response.type";
+import {Chart} from "chart.js/auto";
 
 
 export class Main {
     readonly openNewRoute: OpenNewRouteType;
 
-    // private debitChart:any= this.initChart('debit-pie');
-    // private creditChart: any= this.initChart('credit-pie');
+    private debitChart :Chart<'pie',never[],never>= this.initChart('debit-pie');
+    private creditChart :Chart<'pie',never[],never>= this.initChart('credit-pie');
 
     private main_link: HTMLElement | null = document.getElementById('main_link');
 
@@ -35,9 +35,7 @@ export class Main {
             this.openNewRoute('login');
             return;
         }
-        //построение диаграмм
-        // this.debitChart = this.initChart('debit-pie');
-        // this.creditChart = this.initChart('credit-pie');
+
 
         if (this.main_link) {
             this.main_link.classList.add('active');
@@ -106,10 +104,11 @@ export class Main {
     }
 
 // построение диаграммы
-    private initChart(canvasId: string) {
+    private initChart(canvasId: string):Chart<'pie',never[],never> {
 
         return new Chart(
-            document.getElementById(canvasId) as ChartItem,
+            document.getElementById(canvasId) as HTMLCanvasElement,
+
             {
                 type: 'pie',
                 data: {
@@ -117,6 +116,7 @@ export class Main {
                     datasets: [{
                         label: 'Доходы',
                         data: [],
+                        // data: [],
                         backgroundColor: [
                             this.getRandomColorRGB(),
                             this.getRandomColorRGB(),
@@ -180,9 +180,7 @@ export class Main {
 
 // Обновить диаграмму Доходы
         const debitInfo: HTMLElement | null = document.getElementById('debit_info');
-        const debitCanvas: HTMLElement | null = document.getElementById('debit-pie');
-        const debitChart = this.initChart('debit-pie');
-        const creditChart = this.initChart('credit-pie');
+        const debitCanvas = document.getElementById('debit-pie') as HTMLCanvasElement;
 
         if (debitInfo && debitCanvas) {
             if (operationsDebit.length) {
@@ -192,13 +190,13 @@ export class Main {
                 debitInfo.classList.remove('d-none');
                 debitCanvas.classList.add('d-none');
             }
+            this.changeData(operationsDebit, this.debitChart);
         }
 
-        this.changeData(operationsDebit, debitChart);
 
 // Обновить диаграмму Расходы
         const creditInfo: HTMLElement | null = document.getElementById('credit_info');
-        const creditCanvas: HTMLElement | null = document.getElementById('credit-pie');
+        const creditCanvas = document.getElementById('credit-pie') as HTMLCanvasElement;
 
         if (creditInfo && creditCanvas) {
             if (operationsCredit.length) {
@@ -210,11 +208,11 @@ export class Main {
             }
         }
 
-        this.changeData(operationsCredit,creditChart);
+        this.changeData(operationsCredit, this.creditChart);
     }
 
 // обновление диаграмм
-    private changeData(initData: Array<ResponseOperationType>, diagram: Chart<'pie', never[], never> | null): void {
+    private changeData(initData: Array<ResponseOperationType>, diagram:Chart<'pie',never[],never> ): void {
         let init_labels: any = [];
         let init_data: any = [];
         for (let i: number = 0; i < initData.length; i++) {
@@ -222,7 +220,7 @@ export class Main {
             init_data.push((initData as Array<ResponseOperationType>)[i].amount);
         }
         // Обновить метки
-        if(diagram){
+        if (diagram) {
             diagram.data.labels = init_labels;
             // Обновить данные
             diagram.data.datasets[0].data = init_data;
