@@ -1,8 +1,8 @@
 import {AuthUtils} from "../utils/auth-utils";
 import {HttpUtils} from "../utils/http-utils";
 import {OpenNewRouteType} from "../../types/route.type";
-import {MethodType} from "../../types/request-params.type";
-import {LoginResponseType, LoginType, SignUpErrorType, SignUpResponseType} from "../../types/auth-response.type";
+import {MethodType, ResultRedirect, ResultType} from "../../types/request-params.type";
+import {LoginType, SignUpErrorType, SignUpResponseType} from "../../types/auth-response.type";
 import {DefaultResponseType} from "../../types/default-response.type";
 
 export class SignUp {
@@ -87,17 +87,20 @@ export class SignUp {
         if (this.nameElement && this.lastNameElement && this.emailElement && this.passwordElement
             && this.passwordRepeatElement) {
             if (this.validateForm()) {
-                let result: SignUpResponseType | SignUpErrorType = await HttpUtils.request('/signup', MethodType.post, false, {
+                let result: ResultType = await HttpUtils.request('/signup', MethodType.post, false, {
                     name: this.nameElement.value,
                     lastName: this.lastNameElement.value,
                     email: this.emailElement.value,
                     password: this.passwordElement.value,
                     passwordRepeat: this.passwordRepeatElement.value,
                 });
-                let response: SignUpResponseType = result as SignUpResponseType;
+                if (result.error) return;
+                const response: SignUpResponseType | SignUpErrorType | DefaultResponseType = result.response;
 
                 // Проверяем, что регистация прошла успешно
-                if ((result as SignUpErrorType).error || !response || (response && (!response.user.id || !response.user.name || !response.user.lastName))) {
+                if ((response as (SignUpErrorType | DefaultResponseType)).error || !response || (response &&
+                    (!(response as SignUpResponseType).user.id || !(response as SignUpResponseType).user.name
+                        || !(response as SignUpResponseType).user.lastName))) {
                     if (this.commonErrorElement) {
                         this.commonErrorElement.style.display = 'block';
                         return;
@@ -106,21 +109,32 @@ export class SignUp {
 
                 // Логинимся созданным пользователем
                 if (this.emailElement && this.passwordElement) {
-                    const result: LoginResponseType | DefaultResponseType = await HttpUtils.request('/login', MethodType.post, false, {
+
+                    const result: ResultType = await HttpUtils.request('/login', MethodType.post, false, {
                         email: this.emailElement.value,
                         password: this.passwordElement.value,
                     });
-                    const response: LoginType = (result as LoginResponseType).response;
+                    if (result.error) return;
+                    if (result.redirect) {
+                        return this.openNewRoute(ResultRedirect.login);
+                    }
+                    const response: LoginType | DefaultResponseType = result.response;
 
                     // если получили успешный ответ
-                    if (result.error || !response || (response && (!response.tokens.accessToken || !response.tokens.refreshToken || !response.user.id || !response.user.name || !response.user.lastName))) {
+                    if ((response as DefaultResponseType).error || !response || (response &&
+                        (!(response as LoginType).tokens.accessToken || !(response as LoginType).tokens.refreshToken
+                            || !(response as LoginType).user.id || !(response as LoginType).user.name
+                            || !(response as LoginType).user.lastName))) {
                         if (this.commonErrorElement)
                             this.commonErrorElement.style.display = 'block';
                         return;
                     }
                     // записываем данные Токинов в LocalStorage
-                    AuthUtils.setAuthInfo(response.tokens.accessToken, response.tokens.refreshToken,
-                        {id: response.user.id, name: (response.user.name + " " + response.user.lastName)});
+                    AuthUtils.setAuthInfo((response as LoginType).tokens.accessToken, (response as LoginType).tokens.refreshToken,
+                        {
+                            id: (response as LoginType).user.id,
+                            name: ((response as LoginType).user.name + " " + (response as LoginType).user.lastName)
+                        });
 
                 }
                 this.openNewRoute('/');
@@ -128,3 +142,4 @@ export class SignUp {
             }
         }
     }
+}

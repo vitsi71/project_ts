@@ -1,89 +1,106 @@
 import {HttpUtils} from "../utils/http-utils";
-import config from "../../../config/config";
 import {OpenNewRouteType} from "../../types/route.type";
+import {MethodType, ResultRedirect, ResultType} from "../../types/request-params.type";
+import {BalanceResponseType} from "../../types/balance-response.type";
+import {DefaultResponseType} from "../../types/default-response.type";
 
 
 export class Layout {
     readonly openNewRoute: OpenNewRouteType;
 
+    readonly nav_collapse: HTMLElement | null = document.getElementById('nav-collapse');
+    readonly btn_category: HTMLElement | null = document.getElementById('btn-category');
+    readonly popupEdit: HTMLElement | null = document.getElementById('popup_edit');
+    readonly saveButton: HTMLElement | null = document.getElementById('layout_popup_save');
+    readonly cancelButton: HTMLElement | null = document.getElementById('layout_popup_cancel');
+    readonly user: HTMLElement | null = document.getElementById('user');
+    private balance: HTMLInputElement | null = document.getElementById('balance') as HTMLInputElement;
+    private val: string = '';
+
     constructor(openNewRoute: OpenNewRouteType) {
         this.openNewRoute = openNewRoute;
-        this.nav_collapse = document.getElementById('nav-collapse');
-        this.btn_category = document.getElementById('btn-category');
-        this.btn_category.addEventListener('click', this.borderVisable.bind(this));
 
-        this.popupEdit = document.getElementById('popup_edit');
-        this.saveButton = document.getElementById('layout_popup_save');
-        this.cancelButton = document.getElementById('layout_popup_cancel');
+        if (this.btn_category) this.btn_category.addEventListener('click', this.borderVisable.bind(this));
 
         // вставка данных по пользователю из localStorage. JSON.parse преобразует строку JSON в массив
-        try {
-            document.getElementById('user').innerText = JSON.parse(localStorage.userInfo).name;
-        } catch (e) {
-            document.getElementById('user').innerText ='ошибка запроса';
+        if (this.user) {
+            try {
+                this.user.innerText = JSON.parse(localStorage.userInfo).name;
+            } catch (e) {
+                this.user.innerText = 'ошибка запроса';
+            }
         }
 
-        this.balance = document.getElementById('balance');
-        this.getBalance().then(value => {
-            this.balance.value = value + '$';
-            this.val = value
-        });
-        this.balance.addEventListener('focusin', () => this.balance.value = this.val);
-        this.balance.addEventListener('focusout', () => this.balanceEdit(this.val));
+        if (this.balance) {
+            this.getBalance().then(value => {
+                this.balance!.value = value + '$';
+                this.val = value as string;
+            });
+            this.balance.addEventListener('focusin', (): string | null => this.balance!.value = this.val);
+            this.balance.addEventListener('focusout', () => this.balanceEdit(this.val));
+        }
     }
 
+
 //запрос баланса
-    async getBalance() {
-        const result = await HttpUtils.request('/balance');
-        if (result.redirect) {
-            return this.openNewRoute(result.redirect);
-        }
-        const response = result.response;
-        if (result.error || !response) {
+    private async getBalance(): Promise<string | void> {
+        const result: ResultType = await HttpUtils.request('/balance');
+        if (result.error) return alert(' Возникла ошибка при запросе баланса. Обратитесь в поддержку');
+        if (result.redirect) return this.openNewRoute(ResultRedirect.login);
+
+        const response: BalanceResponseType | DefaultResponseType = result.response;
+        if ((response as DefaultResponseType).error || !response) {
             return alert(' Возникла ошибка при запросе баланса. Обратитесь в поддержку');
         }
-        return response.balance;
+        return (response as BalanceResponseType).balance.toString();
     }
 
 //изменение баланса
-    balanceEdit(balance) {
-        let newBalance = this.balance.value;
+    private balanceEdit(balance: string): void {
+        let newBalance: string = (this.balance as HTMLInputElement).value;
 
         if (!newBalance || Number(newBalance) === Number(balance)) {
-            this.balance.value = balance + '$';
+            (this.balance as HTMLInputElement).value = balance + '$';
         } else {
-            this.popupEdit.classList.remove('d-none');
-            document.getElementById('new-balance').innerText = newBalance;
-            this.saveButton.addEventListener('click', () => this.editBalance());
-            this.cancelButton.addEventListener('click', () => {
-                this.popupEdit.classList.add('d-none');
-                this.balance.value = balance + '$';
+            if (this.popupEdit) this.popupEdit.classList.remove('d-none');
+            const newBalanceElement: HTMLElement | null = document.getElementById('new-balance')
+            if (newBalanceElement) newBalanceElement.innerText = newBalance;
+            if (this.saveButton) this.saveButton.addEventListener('click', (): Promise<void> => this.editBalance());
+            if (this.cancelButton) this.cancelButton.addEventListener('click', (): void => {
+                if (this.popupEdit) this.popupEdit.classList.add('d-none');
+                (this.balance as HTMLInputElement).value = balance + '$';
             })
         }
     }
 
-    //сохранение измененного баланса
-    async editBalance() {
-        this.popupEdit.classList.add('d-none');
-        const result = await HttpUtils.request('/balance', 'PUT', true, {"newBalance": this.balance.value});
-        const response = result.response;
-        if (result.error || !response || (response && !response.balance)) {
+//сохранение измененного баланса
+    private async editBalance(): Promise<void> {
+        if (this.popupEdit) this.popupEdit.classList.add('d-none');
+        const result: ResultType = await HttpUtils.request('/balance', MethodType.put, true,
+            {"newBalance": (this.balance as HTMLInputElement).value});
+
+        if (result.error) return alert(' Возникла ошибка при изменении баланса. Обратитесь в поддержку');
+        if (result.redirect) return this.openNewRoute(ResultRedirect.login);
+
+        const response: BalanceResponseType | DefaultResponseType = result.response;
+        if (result.error || !response || (response && !(response as BalanceResponseType).balance)) {
             return alert(' Возникла ошибка при изменении баланса. Обратитесь в поддержку');
         } else {
-            this.balance.value = response.balance + '$';
-            this.val = response.balance;
-            ;
+            (this.balance as HTMLInputElement).value = (response as BalanceResponseType).balance + '$';
+            this.val = (response as BalanceResponseType).balance.toString();
+
         }
 
     }
 
-    borderVisable() {
+    private borderVisable(): void {
 
-        if (this.btn_category.getAttribute('aria-expanded') === 'true') {
-            this.nav_collapse.classList.add('active');
-        } else {
-            this.nav_collapse.classList.remove('active');
+        if (this.btn_category && this.nav_collapse) {
+            if (this.btn_category.getAttribute('aria-expanded') === 'true') {
+                this.nav_collapse.classList.add('active');
+            } else {
+                this.nav_collapse.classList.remove('active');
+            }
         }
-
     }
 }

@@ -1,7 +1,7 @@
 import {AuthUtils} from "../utils/auth-utils";
 import {HttpUtils} from "../utils/http-utils";
-import {MethodType} from "../../types/request-params.type";
-import {LoginResponseType, LoginType} from "../../types/auth-response.type";
+import {MethodType, ResultRedirect, ResultType} from "../../types/request-params.type";
+import {LoginType} from "../../types/auth-response.type";
 import {DefaultResponseType} from "../../types/default-response.type";
 import {OpenNewRouteType} from "../../types/route.type";
 
@@ -57,22 +57,31 @@ export class Login {
         if (this.validateForm()) {
 // Передаем параметры для запроса на backend
             if (this.emailElement && this.passwordElement && this.rememberMeElement) {
-                const result: LoginResponseType | DefaultResponseType = await HttpUtils.request('/login', MethodType.post, false, {
+                const result: ResultType = await HttpUtils.request('/login', MethodType.post, false, {
                     email: this.emailElement.value,
                     password: this.passwordElement.value,
                     rememberMe: this.rememberMeElement.checked
                 });
-                const response: LoginType = (result as LoginResponseType).response;
+                if (result.error) return;
+                if (result.redirect) {
+                    return this.openNewRoute(ResultRedirect.login);
+                }
+                const response: LoginType | DefaultResponseType = result.response;
 
 // если получили успешный ответ
-                if (result.error || !response || (response && (!response.tokens.accessToken || !response.tokens.refreshToken || !response.user.id || !response.user.name || !response.user.lastName))) {
+                if ((response as DefaultResponseType).error || !response || (response && (!(response as LoginType).tokens.accessToken
+                    || !(response as LoginType).tokens.refreshToken || !(response as LoginType).user.id
+                    || !(response as LoginType).user.name || !(response as LoginType).user.lastName))) {
                     if (this.commonErrorElement)
                         this.commonErrorElement.style.display = 'block';
                     return;
                 }
                 // записываем данные Токинов в LocalStorage
-                AuthUtils.setAuthInfo(response.tokens.accessToken, response.tokens.refreshToken,
-                    {id: response.user.id, name: (response.user.name + " " + response.user.lastName)});
+                AuthUtils.setAuthInfo((response as LoginType).tokens.accessToken, (response as LoginType).tokens.refreshToken,
+                    {
+                        id: (response as LoginType).user.id,
+                        name: ((response as LoginType).user.name + " " + (response as LoginType).user.lastName)
+                    });
             }
             this.openNewRoute('/');
         }

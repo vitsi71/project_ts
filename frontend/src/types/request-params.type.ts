@@ -18,6 +18,9 @@ export type HeadersType={
 }
 export type ResultType={
     error:boolean,
-    response: Response|null,
-    redirect?:string
+    response: any|null,
+    redirect:boolean
+}
+export enum ResultRedirect{
+    login='/login'
 }
